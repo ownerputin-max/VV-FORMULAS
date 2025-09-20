@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MovieStream</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: #0f0f0f;
+      color: #fff;
+    }
+    header {
+      background: linear-gradient(90deg, #ff0048, #ff6600);
+      padding: 1rem 2rem;
+      text-align: center;
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: white;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .search-bar {
+      margin: 1rem auto;
+      text-align: center;
+    }
+    .search-bar input {
+      width: 60%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+    }
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      padding: 2rem;
+    }
+    .movie-card {
+      background: #1a1a1a;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.6);
+      transition: transform 0.3s ease;
+      cursor: pointer;
+    }
+    .movie-card:hover {
+      transform: scale(1.05);
+    }
+    .movie-card img {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+    }
+    .movie-info {
+      padding: 1rem;
+    }
+    .movie-info h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: #ff6600;
+    }
+    .movie-info p {
+      font-size: 0.9rem;
+      color: #ccc;
+      margin-top: 5px;
+    }
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: #000;
+      border-radius: 10px;
+      max-width: 80%;
+      max-height: 80%;
+      overflow: hidden;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.8);
+    }
+    .modal video, .modal iframe {
+      width: 100%;
+      height: 450px;
+    }
+    .close {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      font-size: 2rem;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>🎬 MovieStream</header>
+
+  <div class="search-bar">
+    <input type="text" id="search" placeholder="Search movies...">
+  </div>
+
+  <div class="movie-grid" id="movieGrid"></div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <div class="modal-content" id="modalContent"></div>
+  </div>
+
+  <script>
+    const movies = [
+      {
+        title: "Inception",
+        desc: "A mind-bending thriller by Christopher Nolan.",
+        poster: "https://m.media-amazon.com/images/I/81p+xe8cbnL._AC_SY679_.jpg",
+        video: "https://www.youtube.com/embed/YoHD9XEInc0"
+      },
+      {
+        title: "Avengers: Endgame",
+        desc: "The epic finale of the Infinity Saga.",
+        poster: "https://m.media-amazon.com/images/I/71niXI3lxlL._AC_SY679_.jpg",
+        video: "https://www.youtube.com/embed/TcMBFSGVi1c"
+      },
+      {
+        title: "Interstellar",
+        desc: "Exploring space and time beyond imagination.",
+        poster: "https://m.media-amazon.com/images/I/71n1z8Vg9jL._AC_SY679_.jpg",
+        video: "https://www.youtube.com/embed/zSWdZVtXT7E"
+      },
+      {
+        title: "Joker",
+        desc: "The origin story of Gotham’s clown prince.",
+        poster: "https://m.media-amazon.com/images/I/71Kk9LB6Y-L._AC_SY679_.jpg",
+        video: "https://www.youtube.com/embed/zAGVQLHvwOY"
+      }
+    ];
+
+    const grid = document.getElementById("movieGrid");
+
+    function loadMovies(list) {
+      grid.innerHTML = "";
+      list.forEach(movie => {
+        const card = document.createElement("div");
+        card.className = "movie-card";
+        card.innerHTML = `
+          <img src="${movie.poster}" alt="${movie.title}">
+          <div class="movie-info">
+            <h3>${movie.title}</h3>
+            <p>${movie.desc}</p>
+          </div>
+        `;
+        card.onclick = () => openModal(movie.video);
+        grid.appendChild(card);
+      });
+    }
+
+    function openModal(videoUrl) {
+      const modal = document.getElementById("modal");
+      const modalContent = document.getElementById("modalContent");
+      modalContent.innerHTML = `<iframe src="${videoUrl}" frameborder="0" allowfullscreen></iframe>`;
+      modal.style.display = "flex";
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("modal");
+      const modalContent = document.getElementById("modalContent");
+      modalContent.innerHTML = "";
+      modal.style.display = "none";
+    }
+
+    document.getElementById("search").addEventListener("input", function () {
+      const query = this.value.toLowerCase();
+      const filtered = movies.filter(m => m.title.toLowerCase().includes(query));
+      loadMovies(filtered);
+    });
+
+    // Load initial movies
+    loadMovies(movies);
+  </script>
+</body>
+</html>
